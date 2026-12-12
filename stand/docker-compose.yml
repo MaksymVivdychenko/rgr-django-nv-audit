@@ -1,0 +1,50 @@
+# Стенд РГР (варіант 6): django.nV — НАВМИСНО ВРАЗЛИВИЙ застосунок.
+#
+# Ціль (app) підключена ЛИШЕ до внутрішньої мережі rgr-isolated (internal: true):
+# у неї немає маршруту назовні, а порти на хост не публікуються.
+# PoC-скрипти виконуються з контейнера attacker у тій самій мережі.
+# Профіль ui (за потреби знімків екрана) додає проксі на 127.0.0.1:8000.
+name: rgr-v6
+
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: stand/Dockerfile.app
+    image: rgr-v6-app
+    networks: [rgr-isolated]
+    restart: "no"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/taskManager/login/')"]
+      interval: 3s
+      retries: 20
+
+  attacker:
+    build:
+      context: .
+      dockerfile: Dockerfile.attacker
+    image: rgr-v6-attacker
+    networks: [rgr-isolated]
+    volumes:
+      - ../audit:/audit:ro
+      - ../results:/results
+    working_dir: /audit
+    profiles: ["poc"]
+    depends_on:
+      app:
+        condition: service_healthy
+
+  ui:
+    image: nginx:1.27-alpine
+    volumes:
+      - ./nginx-ui.conf:/etc/nginx/conf.d/default.conf:ro
+    networks: [rgr-isolated, rgr-ui]
+    ports:
+      - "127.0.0.1:8000:80"
+    profiles: ["ui"]
+    depends_on: [app]
+
+networks:
+  rgr-isolated:
+    internal: true
+  rgr-ui: {}

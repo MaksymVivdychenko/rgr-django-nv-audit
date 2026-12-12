@@ -1,0 +1,5 @@
+# Інструменти автоматизованого аналізу — версії з ЛР6 репозиторію курсу
+# (labs/code/lab06_cicd/requirements.txt). gitleaks — окремий офіційний образ.
+FROM python:3.12-slim
+RUN pip install --no-cache-dir bandit==1.7.10 semgrep==1.86.0 pip-audit==2.7.3 cyclonedx-bom==4.6.1
+WORKDIR /work
