@@ -1,0 +1,531 @@
+% Звіт про розрахунково-графічну роботу (варіант 6, django.nV).
+% Збирання: LuaLaTeX (через образ rgr-latex). Числа й таблиці — з report/generated/,
+% який формує tools/report/build_report.py з файлів results/.
+\documentclass[14pt,a4paper]{extarticle}
+
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setmainlanguage{ukrainian}
+\setotherlanguage{english}
+% Liberation Serif метрично сумісний з Times New Roman і має повну кирилицю.
+\setmainfont{Liberation Serif}
+\newfontfamily\cyrillicfont{Liberation Serif}
+\setmonofont{Liberation Mono}[Scale=0.85]
+\newfontfamily\cyrillicfonttt{Liberation Mono}[Scale=0.85]
+
+\usepackage{geometry}
+\geometry{a4paper, left=25mm, right=10mm, top=20mm, bottom=20mm}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{indentfirst}
+\setlength{\parindent}{1.25cm}
+
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{tabularx}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\usepackage{graphicx}
+\usepackage{caption}
+\captionsetup{labelsep=endash, justification=raggedright, singlelinecheck=false}
+\captionsetup[table]{name=Таблиця}
+\captionsetup[figure]{name=Рисунок, justification=centering}
+\usepackage{float}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds}
+\usepackage{enumitem}
+\setlist{nosep, leftmargin=1.5cm}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\hypersetup{hidelinks}
+\usepackage{titlesec}
+
+% Нумерація таблиць, рисунків і формул у межах розділу (ДСТУ 3008:2015).
+\usepackage{chngcntr}
+\counterwithin{table}{section}
+\counterwithin{figure}{section}
+\counterwithin{equation}{section}
+
+% Заголовки: розділ — великими літерами по центру з нової сторінки; підрозділ — з абзацу.
+\titleformat{\section}{\normalfont\bfseries\filcenter}{\thesection}{1ex}{\MakeUppercase}
+\titleformat{\subsection}{\normalfont\bfseries}{\thesubsection}{1ex}{}
+\titlespacing*{\section}{0pt}{0pt}{2ex}
+% Кожен розділ — з нової сторінки (ДСТУ 3008:2015).
+\let\oldsection\section
+\renewcommand{\section}{\clearpage\oldsection}
+
+% Структурний елемент без номера (ВСТУП, ВИСНОВКИ, ЗМІСТ…).
+\newcommand{\structural}[1]{\clearpage\begin{center}\bfseries\MakeUppercase{#1}\end{center}\addcontentsline{toc}{section}{\MakeUppercase{#1}}\par\medskip}
+
+% Нумерація сторінок — угорі праворуч, на титулі немає.
+\pagestyle{fancy}\fancyhf{}\fancyhead[R]{\thepage}\renewcommand{\headrulewidth}{0pt}
+
+\input{generated/values}
+
+\begin{document}
+
+% ------------------------------------------------------------------ Титульний аркуш
+\thispagestyle{empty}
+\begin{center}
+Національний технічний університет України\\
+«Київський політехнічний інститут імені Ігоря Сікорського»\\[2pt]
+Факультет інформатики та обчислювальної техніки\\
+Кафедра інформатики та програмної інженерії\\[6cm]
+
+{\large\bfseries ЗВІТ}\\[2pt]
+про розрахунково-графічну роботу\\
+з дисципліни «Безпека програмного забезпечення»\\[1cm]
+Варіант~6 — аудит захищеності вебзастосунку \textit{django.nV}\\
+(ціль: навчальний вразливий застосунок на Django; профіль — контроль доступу)\\[4cm]
+\end{center}
+
+\begin{flushright}
+\begin{minipage}{0.52\textwidth}
+Виконав:\\
+студент групи ІП-34\\
+Вівдиченко Максим \rule[-2pt]{3cm}{0.4pt}\\[1cm]
+Перевірив:\\
+\rule[-2pt]{6cm}{0.4pt}\\[1cm]
+\end{minipage}
+\end{flushright}
+
+\vfill
+\begin{center}Київ — 2026\end{center}
+
+% ------------------------------------------------------------------ Зміст
+\clearpage
+\pagenumbering{arabic}
+\structural{Зміст}
+{\setstretch{1.2}\makeatletter\@starttoc{toc}\makeatother}
+
+% ================================================================== ВСТУП
+\structural{Вступ}
+Безпека програмного забезпечення — властивість продукту зберігати
+конфіденційність, цілісність і доступність активів за наявності зловмисних
+впливів. Для вебзастосунків найпоширенішим джерелом ризику залишається
+порушення контролю доступу: за класифікацією OWASP~Top~10:2021 категорія
+«Broken Access Control» посідає перше місце. Саме на цьому профілі
+зосереджено дану роботу.
+
+\textbf{Мета роботи} — пройти повний цикл аудиту захищеності вебзастосунку:
+від побудови моделі загроз до підтвердження вразливостей, їх усунення та
+документування результатів.
+
+\textbf{Обʼєкт аудиту} — навчальний навмисно вразливий застосунок
+\textit{django.nV} (менеджер завдань \textit{taskManager} на Django~1.8.3),
+розгорнутий у власному ізольованому середовищі. Згідно з варіантом~6 профіль
+аудиту — \textbf{контроль доступу}.
+
+\textbf{Обсяг і межі оцінювання (scope).} Оцінюванню підлягає лише власний
+застосунок, розгорнутий у контейнері без маршруту до зовнішньої мережі. Усі
+облікові записи й дані синтетичні. Жодні сторонні системи не досліджувалися;
+застосування засобів аудиту до чужих систем є неприпустимим і тягне
+відповідальність за статтями 361--363-1 Кримінального кодексу України.
+
+\textbf{Використані інструменти.} Статичний аналіз — Bandit~1.7.10 та
+Semgrep~1.86.0 (готові набори правил \texttt{p/python} і \texttt{p/django});
+аналіз складу ПЗ — pip-audit~2.7.3; формування SBOM — CycloneDX; сканування
+секретів — gitleaks~8.21.2. Підтвердження вразливостей і регресійні тести —
+власні скрипти на Python. Середовище — Docker. Версії зафіксовано у файлі
+\texttt{results/before/raw/versions.txt}.
+
+Усі кількісні результати роботи обчислює модуль \texttt{audit/run\_all.py}
+й зберігає у теку \texttt{results/}; числа і таблиці цього звіту підставлено
+безпосередньо з цих файлів (збирач \texttt{tools/report/build\_report.py}).
+
+% ================================================================== РОЗДІЛ 1
+\section{Опис системи та модель загроз}
+
+\subsection{Опис системи та активи}
+\textit{django.nV} — навчальний менеджер проєктів і завдань. Користувач
+автентифікується, створює проєкти, додає до них завдання, нотатки й файли.
+Передбачено три ролі (групи): \texttt{team\_member} (учасник),
+\texttt{project\_managers} (керівник проєктів) та \texttt{admin\_g}
+(адміністратор). Дані зберігаються в SQLite; сесія — у підписаному cookie
+(\texttt{signed\_cookies}); завантажені файли — у каталозі \texttt{uploads}.
+
+Активи системи та їхня цінність за тріадою КЦД наведені в
+таблиці~\ref{tab:assets}.
+
+\begin{small}
+\begin{longtable}{|L{4.0cm}|L{6.5cm}|c|}
+\caption{Активи системи та їхня цінність}\label{tab:assets}\\
+\hline \textbf{Актив} & \textbf{Опис} & \textbf{К/Ц/Д} \\ \hline
+\endfirsthead
+\hline \textbf{Актив} & \textbf{Опис} & \textbf{К/Ц/Д} \\ \hline \endhead
+\hline \endfoot
+Облікові записи й ролі & Імена, хеші паролів, належність до груп & В/В/С \\ \hline
+Проєкти і завдання & Дані проєктів та їхніх учасників & С/В/С \\ \hline
+Завантажені файли & Документи, привʼязані до проєктів & В/С/С \\ \hline
+Сесійний cookie & Підписаний токен автентифікації & В/В/С \\ \hline
+Ключ підпису (SECRET\_KEY) & Секрет, що захищає cookie та підписи & В/В/С \\ \hline
+\end{longtable}
+\par\noindent{\footnotesize К/Ц/Д — конфіденційність/цілісність/доступність; В — висока, С — середня.}
+\end{small}
+
+\subsection{Діаграма потоків даних і межі довіри}
+Діаграму потоків даних (DFD) з межами довіри подано на
+рисунку~\ref{fig:dfd}. Зовнішні сутності — браузер користувача та
+адміністратора. Процеси застосунку обробляють запити й звертаються до трьох
+сховищ: бази даних (D1), файлового сховища (D2) та підписаного cookie
+сесії (D3). Пунктиром позначено межі довіри: між мережею й застосунком та
+між застосунком і сховищами.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\footnotesize, node distance=6mm,
+  ext/.style={draw, rectangle, minimum height=8mm, minimum width=22mm, align=center},
+  proc/.style={draw, rounded corners, minimum height=9mm, minimum width=26mm, align=center, fill=blue!5},
+  store/.style={draw, rectangle, minimum height=8mm, minimum width=24mm, align=center, fill=gray!8},
+  flow/.style={-{Latex[length=2mm]}}]
+  \node[ext] (user) {Браузер\\користувача};
+  \node[ext, below=16mm of user] (admin) {Браузер\\адміністратора};
+  \node[proc, right=24mm of user] (auth) {Автентифікація\\і сесії};
+  \node[proc, below=5mm of auth] (ac) {Контроль\\доступу};
+  \node[proc, below=5mm of ac] (app) {Прикладна\\логіка};
+  \node[store, right=26mm of auth] (db) {D1: База даних\\(SQLite)};
+  \node[store, below=5mm of db] (files) {D2: Файлове\\сховище};
+  \node[store, below=5mm of files] (cookie) {D3: Cookie\\сесії (підпис)};
+
+  \draw[flow] (user) -- node[above,font=\tiny]{HTTPS} (auth);
+  \draw[flow] (admin) -- (ac);
+  \draw[flow] (auth) -- (ac);
+  \draw[flow] (ac) -- (app);
+  \draw[flow] (app) -- node[above,font=\tiny]{SQL} (db);
+  \draw[flow] (app) -- (files);
+  \draw[flow] (auth) -- (cookie);
+
+  \begin{scope}[on background layer]
+    \node[draw, dashed, rounded corners, fit=(auth)(ac)(app), label=above:{\tiny Межа довіри: застосунок}] {};
+    \node[draw, dashed, rounded corners, fit=(db)(files)(cookie), label=above:{\tiny Межа довіри: сховище}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{Діаграма потоків даних застосунку з межами довіри}\label{fig:dfd}
+\end{figure}
+
+\subsection{Загрози за методикою STRIDE та реєстр ризиків}
+До кожного елемента й потоку застосовано методику STRIDE. Виявлені загрози
+оцінено за CVSS~3.1, а ранг ризику обчислено як добуток імовірності та рівня
+впливу. Усього сформовано \val{threatsTotal}~загроз, з них
+\val{threatsCritical}~критичного та \val{threatsHighSev}~високого рівня за
+CVSS; \val{threatsHigh}~загроз мають високий ранг ризику. Розподіл за
+категоріями STRIDE наведено в таблиці~\ref{tab:stride}, повний реєстр
+ризиків — у таблиці~\ref{tab:threats}.
+
+\input{generated/tbl_stride}
+\input{generated/tbl_threats}
+
+Найкритичніші загрози (CVSS~9,8) — підробка сесії відомим ключем підпису
+(T11) та масове присвоєння привілеїв під час реєстрації (T02). Для цього
+профілю (контроль доступу) до ручної перевірки обрано вразливості V-01--V-08,
+що відповідають загрозам підвищення привілеїв, підміни та розкриття.
+
+\subsection{Висновки до розділу}
+Побудовано модель загроз застосунку: визначено активи, діаграму потоків
+даних з двома межами довіри та \val{threatsTotal}~загроз за STRIDE з оцінками
+CVSS. Переважання категорій E (підвищення привілеїв) та I (розкриття)
+підтверджує, що профіль варіанта — контроль доступу — справді визначає
+найбільшу частину ризиків.
+
+% ================================================================== РОЗДІЛ 2
+\section{Автоматизований аналіз захищеності}
+
+\subsection{Конфігурація інструментів}
+Інструменти запущено з каталогу застосунку одним сценарієм
+(\texttt{audit/run\_all.py scan}). Bandit і Semgrep аналізують код
+(\texttt{app/}), pip-audit — залежності (\texttt{requirements.txt}),
+gitleaks — вміст файлів на секрети, CycloneDX формує SBOM. Semgrep
+використано \textbf{лише з готовими наборами} \texttt{p/python} і
+\texttt{p/django} без власних правил. Сирі звіти збережено у
+\texttt{results/before/raw/}.
+
+\subsection{Зведення знахідок}
+Статичний аналіз дав \val{sastBefore}~знахідок, аналіз складу ПЗ —
+\val{scaTotal}~відомих вразливостей у залежності Django~1.8.3; gitleaks
+секретів не виявив (хибнонегативний результат — зашитий \texttt{SECRET\_KEY}
+не має типової сигнатури). Зведення за інструментами з результатами тріажу
+наведено в таблиці~\ref{tab:scansum}.
+
+\input{generated/tbl_scan_summary}
+
+\subsection{Тріаж знахідок}
+Кожну знахідку класифіковано як істинну (TP) або хибнопозитивну (FP) з
+обґрунтуванням; рішення тріажу зберігаються в \texttt{audit/data/triage\_*.csv}
+й застосовуються автоматично. Зі \val{sastBefore}~знахідок SAST істинними
+визнано \val{sastTPbefore}. Типові хибнопозитивні: спрацювання правила
+\texttt{django-no-csrf-token} на формах, які насправді захищає
+CsrfViewMiddleware; реакція Bandit на слово «token» у коді анулювання токена.
+Повний тріаж SAST наведено в таблиці~\ref{tab:sast}, застосовні вразливості
+залежностей — у таблиці~\ref{tab:sca}.
+
+\input{generated/tbl_sast}
+
+З \val{scaTotal}~вразливостей залежності за аналізом конфігурації застосунку
+застосовними виявлено \val{scaTP} (решта стосуються непідключених компонентів —
+GeoDjango, кешувальних middleware, PostgreSQL тощо).
+
+\input{generated/tbl_sca}
+
+\subsection{Висновки до розділу}
+Автоматизований аналіз виявив знахідки чотирьох класів; тріаж відсіяв
+хибнопозитивні та звузив перелік до істинних вразливостей. Інструменти
+вказали на недоліки контролю доступу (CSRF, непараметризований SQL, відкрите
+перенаправлення), проте більшість вразливостей авторизації (IDOR, відсутні
+перевірки ролей) інструменти без знання бізнес-логіки не виявляють — їх
+підтверджено вручну в розділі~3.
+
+% ================================================================== РОЗДІЛ 3
+\section{Ручна перевірка та підтвердження вразливостей}
+
+Обрано та підтверджено \val{pocExploited}~вразливості контролю доступу
+(методичка вимагає щонайменше пʼять). Кожну перевірку автоматизовано скриптом
+\texttt{audit/poc.py}, що діє як звичайний HTTP-клієнт із контейнера в
+ізольованій мережі стенда; протокол запит/відповідь кожної перевірки
+збережено в \texttt{results/before/poc/transcripts/}. Зведення доказів
+наведено в таблиці~\ref{tab:poc}.
+
+\input{generated/tbl_poc}
+
+Нижче — опис кожної вразливості з ідентифікатором CWE та оцінкою CVSS.
+
+\subsection{V-01. Підвищення привілеїв через керування групами}
+\textbf{CWE-862 (Missing Authorization), CVSS~\val{cvssV01}.} Представлення
+\texttt{manage\_groups} перевіряє права лише для показу сторінки (GET), але не
+для операції зміни групи (POST). Автентифікований учасник
+(\texttt{team\_member}) надсилає POST із \texttt{accesslevel=admin\_g} і
+додає себе до групи адміністраторів. \textit{Доказ:} після запиту роль
+користувача \texttt{ken} у відповіді змінилася з «Team Member» на «Admin».
+
+\subsection{V-02. Масове присвоєння привілеїв під час реєстрації}
+\textbf{CWE-915, CVSS~\val{cvssV02}.} Форма реєстрації \texttt{UserForm} оголошує
+заборонені поля через \texttt{exclude}, тому приймає з запиту будь-які інші
+поля моделі \texttt{User}, зокрема \texttt{is\_superuser}. Анонім реєструється
+з \texttt{is\_superuser=1} і одразу отримує повні права. \textit{Доказ:}
+новостворений користувач дістає доступ до форми керування групами.
+
+\subsection{V-03. Захоплення облікового запису через профіль}
+\textbf{CWE-639 (IDOR), CVSS~\val{cvssV03}.} Представлення \texttt{profile\_by\_id}
+змінює профіль за \texttt{user\_id} з URL без перевірки власника й з
+вимкненим захистом CSRF; дозволяє задати новий пароль і e-mail. Учасник
+змінює пароль іншого користувача та входить від його імені. \textit{Доказ:}
+вхід як \texttt{dade} з паролем, заданим атакувальником, успішний (HTTP~302).
+
+\subsection{V-04. Читання чужих завдань (IDOR)}
+\textbf{CWE-639, CVSS~\val{cvssV04}.} Представлення \texttt{task\_details} не перевіряє
+ні автентифікацію, ні членство в проєкті. Анонім перебирає \texttt{task\_id}
+й читає завдання будь-якого проєкту. \textit{Доказ:} анонімний запит повертає
+назву приватного завдання «CAKE».
+
+\subsection{V-05. Завантаження чужих файлів (IDOR)}
+\textbf{CWE-639, CVSS~\val{cvssV05}.} Представлення \texttt{download} видає файл за
+\texttt{file\_id} без перевірки прав. Анонім завантажує конфіденційний файл
+чужого проєкту. \textit{Доказ:} отримано вміст файла бюджету проєкту~6
+(синтетичні дані).
+
+\subsection{V-06. Редагування проєкту без авторизації}
+\textbf{CWE-862, CVSS~\val{cvssV06}.} Представлення \texttt{project\_edit} не перевіряє
+ні автентифікацію, ні членство. Анонім змінює назву, опис і пріоритет будь-якого
+проєкту. \textit{Доказ:} назву проєкту~2 змінено з «Default 2» на
+«PWNED-by-anon».
+
+\subsection{V-07. Видалення проєкту без авторизації}
+\textbf{CWE-862 + CWE-352, CVSS~\val{cvssV07}.} Представлення \texttt{project\_delete}
+видаляє проєкт за GET-запитом без автентифікації; через GET дію можна
+спричинити навіть вбудованим зображенням на сторонній сторінці.
+\textit{Доказ:} після анонімного запиту проєкт «test2» зник із дашборда
+власника.
+
+\subsection{V-08. Розкриття оточення сервера}
+\textbf{CWE-862, CVSS~\val{cvssV08}.} Діагностичне представлення \texttt{tm\_settings}
+віддає \texttt{request.META} (змінні оточення, заголовки, cookie) будь-кому.
+\textit{Доказ:} анонімний запит повертає сторінку зі змінною
+\texttt{DJANGO\_SETTINGS\_MODULE}.
+
+\subsection{Висновки до розділу}
+Ручною перевіркою підтверджено \val{pocExploited}~вразливості контролю
+доступу з доказами експлуатованості, оцінками CVSS та ідентифікаторами CWE.
+Переважають CWE-862 (відсутня авторизація) та CWE-639 (IDOR) — типові для
+обраного профілю. Усі перевірки відтворювані одним сценарієм.
+
+% ================================================================== РОЗДІЛ 4
+\section{Усунення вразливостей і регресійне тестування}
+
+\subsection{Розроблені виправлення}
+Запроваджено єдиний модуль перевірок авторизації
+\texttt{taskManager/access.py} (монітор звернень): функції перевірки ролі
+(\texttt{is\_admin}, \texttt{is\_manager}), членства в проєкті
+(\texttt{is\_member}) та декоратор \texttt{login\_required}. Застосовані
+виправлення:
+\begin{itemize}
+  \item V-01 — перевірка ролі \texttt{admin\_g} діє і для POST у
+        \texttt{manage\_groups};
+  \item V-02 — форма реєстрації переведена на білий список полів
+        (\texttt{fields}); прапорці \texttt{is\_superuser}/\texttt{is\_staff}
+        примусово хибні; новий користувач потрапляє до \texttt{team\_member};
+  \item V-03 — редагування лише власного профілю; повернуто захист CSRF;
+        зміну пароля вилучено з цього представлення;
+  \item V-04, V-05 — вимога автентифікації та членства в проєкті обʼєкта;
+  \item V-06, V-07 — вимога ролі керівника-учасника; видалення лише методом
+        POST;
+  \item V-08 — доступ до діагностичної сторінки лише для адміністраторів.
+\end{itemize}
+Ті самі перевірки членства поширено на операції із завданнями й нотатками
+(загрози T09, T10). Вразливості інших класів (SQL-ін\'єкція, ін\'єкція команд
+ОС, зашитий ключ, відкрите перенаправлення) винесено до плану усунення
+(розділ~5), оскільки вони поза профілем «контроль доступу».
+
+\subsection{Регресійні тести}
+Для закріплення виправлень написано \val{testsTotal}~регресійних тестів
+(\texttt{taskManager/tests.py}), які перевіряють захищену поведінку кожної
+вразливості та позитивні сценарії (легітимний доступ учасника й адміністратора).
+На вразливій версії \val{testsFailBefore}~тестів падали; після виправлень
+проходять усі \val{testsOkAfter}. Результати до/після наведено в
+таблиці~\ref{tab:tests}.
+
+\input{generated/tbl_tests}
+
+\subsection{Повторний прогін інструментів і підтвердження (до/після)}
+Після виправлень повторно запущено скрипти підтвердження та інструменти SAST.
+Усі \val{pocExploited}~вразливості, що експлуатувалися до виправлень, більше
+не відтворюються (таблиця~\ref{tab:pocba}). Статичний аналіз підтверджує
+усунення: кількість істинних знахідок Semgrep зменшилася з
+\val{semgrepTPbefore} до \val{semgrepTPafter} (таблиця~\ref{tab:scanba}) —
+зникли знахідки обходу валідації форми в \texttt{profile\_by\_id}.
+
+\input{generated/tbl_poc_ba}
+\input{generated/tbl_scan_ba}
+
+Знахідки Bandit і pip-audit лишилися незмінними — вони стосуються класів
+поза профілем (розділ~5); жодне виправлення контролю доступу їх не зачіпає.
+
+\subsection{Висновки до розділу}
+Усі підтверджені вразливості контролю доступу усунено централізованими
+перевірками авторизації; виправлення закріплено \val{testsOkAfter}~регресійними
+тестами й підтверджено повторним прогоном скриптів і статичного аналізу.
+Різниця «до/після» вимірювана: експлуатованих вразливостей —
+\val{pocExploited}~проти~0, істинних знахідок Semgrep — \val{semgrepTPbefore}
+проти \val{semgrepTPafter}.
+
+% ================================================================== РОЗДІЛ 5
+\section{Рекомендації та план усунення залишкових ризиків}
+
+Залишкові ризики — вразливості класів поза профілем варіанта, виявлені під
+час аудиту. Рекомендований план усунення за пріоритетом:
+\begin{enumerate}
+  \item \textbf{R-03 (критичний).} Винести \texttt{SECRET\_KEY} у змінні
+        оточення, перейти на серверні сесії та \texttt{JSONSerializer} замість
+        \texttt{PickleSerializer} (інакше відомий ключ дає виконання коду).
+  \item \textbf{R-01 (критичний).} Замінити конкатенацію рядка в SQL-запиті
+        завантаження файлів на ORM або параметризований запит (CWE-89).
+  \item \textbf{R-02 (високий).} Замінити \texttt{os.system("mv …")} на
+        \texttt{shutil.move} й генерувати безпечні імена файлів (CWE-78).
+  \item \textbf{R-04 (середній).} Перевіряти домен цілі в
+        \texttt{logout\_view} перед перенаправленням (CWE-601).
+  \item \textbf{R-05 (середній).} Повернути захист CSRF формам зміни пароля,
+        скидання та «забули пароль» (прибрати \texttt{@csrf\_exempt}).
+  \item \textbf{R-08 (середній).} Замінити MD5 на Argon2id у
+        \texttt{PASSWORD\_HASHERS}.
+  \item \textbf{R-06 (середній).} Уніфікувати відповіді форми входу (проти
+        перелічення користувачів) та додати обмеження частоти спроб.
+  \item \textbf{R-09 (середній).} Оновити Django до останнього випуску
+        гілки~1.8, далі мігрувати на підтримувану LTS (усуває
+        \val{scaTP}~застосовних CVE).
+  \item \textbf{R-07 (середній).} Додати журнал безпекових подій (зміна
+        ролей, паролів, видалення) для неспростовності.
+\end{enumerate}
+Вимкнути режим \texttt{DEBUG} та задати \texttt{ALLOWED\_HOSTS} у
+промисловому середовищі.
+
+\subsection{Висновки до розділу}
+Сформовано план усунення залишкових ризиків із пріоритетами. Першочергові —
+критичні вразливості R-03 та R-01; решта зменшують поверхню атаки й
+відповідають принципам безпечного проєктування (глибокий захист, мінімізація
+довіри).
+
+% ================================================================== ВИСНОВКИ
+\structural{Висновки}
+У роботі виконано повний цикл аудиту захищеності навчального вебзастосунку
+\textit{django.nV} за профілем «контроль доступу» (варіант~6).
+
+\begin{enumerate}
+  \item Побудовано модель загроз: активи, діаграму потоків даних з межами
+        довіри та \val{threatsTotal}~загроз за STRIDE з оцінками CVSS~3.1;
+        \val{threatsHigh}~загроз мають високий ранг ризику.
+  \item Проведено автоматизований аналіз (Bandit, Semgrep, pip-audit,
+        gitleaks, CycloneDX): зі \val{sastBefore}~знахідок SAST після тріажу
+        істинними визнано \val{sastTPbefore}, серед \val{scaTotal}~CVE
+        залежності застосовними — \val{scaTP}.
+  \item Ручною перевіркою підтверджено \val{pocExploited}~вразливості
+        контролю доступу з доказами експлуатованості, CVSS та CWE.
+  \item Усі \val{pocExploited}~вразливості усунено централізованим монітором
+        звернень; виправлення закріплено \val{testsOkAfter}~регресійними
+        тестами й підтверджено повторним прогоном (експлуатованих —
+        \val{pocExploited}~проти~0, істинних знахідок Semgrep —
+        \val{semgrepTPbefore}~проти~\val{semgrepTPafter}).
+  \item Сформовано план усунення залишкових ризиків поза профілем варіанта.
+\end{enumerate}
+
+Досягнуто мети роботи: показано, що виправлення справді усувають вразливості,
+а не маскують їх. Усі кількісні результати відтворювані сценарієм
+\texttt{audit/run\_all.py} та зберігаються у теці \texttt{results/}.
+
+% ================================================================== ПОСИЛАННЯ
+\structural{Перелік посилань}
+\begin{enumerate}[leftmargin=1.0cm, label={\arabic*.}]
+  \item OWASP Top 10:2021. The Ten Most Critical Web Application Security
+        Risks [Електронний ресурс] / OWASP Foundation. — Режим доступу:
+        \url{https://owasp.org/Top10/}
+  \item Shostack A. Threat Modeling: Designing for Security / A. Shostack. —
+        Indianapolis : Wiley, 2014. — 624~p.
+  \item Common Vulnerability Scoring System v3.1: Specification Document
+        [Електронний ресурс] / FIRST. — Режим доступу:
+        \url{https://www.first.org/cvss/v3.1/specification-document}
+  \item CWE — Common Weakness Enumeration [Електронний ресурс] / MITRE. —
+        Режим доступу: \url{https://cwe.mitre.org/}
+  \item OWASP Application Security Verification Standard (ASVS) 4.0.3
+        [Електронний ресурс] / OWASP Foundation. — Режим доступу:
+        \url{https://owasp.org/www-project-application-security-verification-standard/}
+  \item nVisium. django.nV — purposely vulnerable Django application
+        [Електронний ресурс]. — Режим доступу:
+        \url{https://github.com/nVisium/django.nV}
+  \item Django documentation: Security in Django [Електронний ресурс]. —
+        Режим доступу: \url{https://docs.djangoproject.com/en/1.8/topics/security/}
+  \item Bandit — a security linter for Python [Електронний ресурс] / PyCQA. —
+        Режим доступу: \url{https://bandit.readthedocs.io/}
+  \item Semgrep — static analysis for finding bugs [Електронний ресурс] /
+        Semgrep, Inc. — Режим доступу: \url{https://semgrep.dev/}
+  \item Кримінальний кодекс України : Закон України від 05.04.2001
+        № 2341-III (статті 361--363-1). — Режим доступу:
+        \url{https://zakon.rada.gov.ua/laws/show/2341-14}
+\end{enumerate}
+
+% ================================================================== ДОДАТКИ
+\structural{Додаток А. Структура репозиторію та відтворення}
+Репозиторій роботи містить середовище розгортання, виправлення й регресійні
+тести. Відтворення результатів з кореня репозиторію:
+\begin{small}\begin{verbatim}
+docker build -t rgr-v6-tools -f stand/Dockerfile.tools stand   # інструменти
+python audit/run_all.py threats                 # модель загроз -> results/
+python audit/run_all.py scan  --phase before    # сканування вразливої версії
+python audit/run_all.py poc   --phase before    # підтвердження (8/8)
+python audit/run_all.py tests --phase before    # регресійні тести (до)
+# ... застосувати виправлення (гілка fix) ...
+python audit/run_all.py scan  --phase after
+python audit/run_all.py poc   --phase after     # підтвердження (0/8)
+python audit/run_all.py tests --phase after     # усі тести проходять
+python audit/run_all.py compare                 # таблиці до/після
+python tools/report/build_report.py             # числа і таблиці звіту
+\end{verbatim}\end{small}
+Стенд (\texttt{stand/docker-compose.yml}) розгортає ціль лише у внутрішній
+мережі без маршруту назовні; перевірки виконуються з окремого контейнера в
+тій самій мережі.
+
+\structural{Додаток Б. Склад теки результатів}
+\begin{itemize}
+  \item \texttt{results/threat\_model/} — реєстр ризиків і розподіл STRIDE;
+  \item \texttt{results/before/}, \texttt{results/after/} — сирі звіти
+        інструментів (\texttt{raw/}), зведення знахідок і тріаж, протоколи
+        PoC, вивід регресійних тестів;
+  \item \texttt{results/compare/} — таблиці «до/після» (сканування, PoC, тести).
+\end{itemize}
+
+\end{document}

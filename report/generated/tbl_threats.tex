@@ -1,0 +1,29 @@
+\begin{small}
+\begin{longtable}{|l|L{3.0cm}|c|L{4.6cm}|c|c|c|l|}
+\caption{Реєстр ризиків за моделлю STRIDE та CVSS 3.1}\label{tab:threats}\\
+\hline \textbf{№} & \textbf{Елемент} & \textbf{STRIDE} & \textbf{Загроза} & \textbf{CVSS} & \textbf{Рівень} & \textbf{Ранг} & \textbf{Ризик} \\ \hline
+\endfirsthead
+\multicolumn{8}{l}{\footnotesize Продовження таблиці~\ref{tab:threats}}\\
+\hline \textbf{№} & \textbf{Елемент} & \textbf{STRIDE} & \textbf{Загроза} & \textbf{CVSS} & \textbf{Рівень} & \textbf{Ранг} & \textbf{Ризик} \\ \hline \endhead
+\hline \endfoot
+T01 & P3 Керування користувачами (manage\_groups) & E & Будь-який автентифікований користувач POST-запитом додає себе до групи & 8,8 & High & 9 & високий \\ \hline
+T02 & P3 Реєстрація (register) & E & Анонім реєструється з полями is\_superuser/is\_staff (ModelForm з exclud & 9,8 & Critical & 9 & високий \\ \hline
+T03 & P3 Профіль (profile\_by\_id) & S & Користувач змінює пароль, e-mail та ім'я довільного user\_id і входить  & 8,8 & High & 9 & високий \\ \hline
+T04 & P2 Задачі (task\_details) & I & Анонім або сторонній користувач читає задачі будь-якого проєкту, переб & 5,3 & Medium & 6 & високий \\ \hline
+T05 & P4 Файли (download) → D2 & I & Анонім завантажує файли чужих проєктів за послідовним file\_id & 7,5 & High & 9 & високий \\ \hline
+T06 & P2 Проєкти (project\_edit) & T & Анонім змінює назву, опис, пріоритет і строк будь-якого проєкту & 5,3 & Medium & 6 & високий \\ \hline
+T07 & P2 Проєкти (project\_delete) & D & Анонім видаляє будь-який проєкт разом із задачами GET-запитом (також ч & 8,2 & High & 9 & високий \\ \hline
+T08 & P1 Налаштування (tm\_settings) & I & Анонім переглядає request.META: змінні оточення сервера, заголовки й c & 5,3 & Medium & 6 & високий \\ \hline
+T09 & P2 Задачі й нотатки (task\_edit/delete/complete, note\_edit/delete) & T & Сторонній користувач змінює, видаляє чи закриває задачі й нотатки чужи & 5,3 & Medium & 6 & високий \\ \hline
+T10 & P2/P4 Створення (task\_create, note\_create, upload) & T & Сторонній користувач додає задачі, нотатки та файли до чужих проєктів & 5,3 & Medium & 6 & високий \\ \hline
+T11 & D3 Сесійний cookie & S & Підробка підписаного cookie сесії відомим SECRET\_KEY, а PickleSerializ & 9,8 & Critical & 9 & високий \\ \hline
+T12 & P1 Вхід (login) & I & Перелічення імен користувачів за різними відповідями форми входу & 5,3 & Medium & 6 & високий \\ \hline
+T13 & F3 Потік SQL (upload → D1) & T & SQL-ін'єкція через поле name форми завантаження & 9,1 & Critical & 6 & високий \\ \hline
+T14 & P4 Файли → ОС & E & Ін'єкція команд ОС через ім'я файлу в os.system(mv …) & 9,8 & Critical & 6 & високий \\ \hline
+T15 & P1 Застосунок загалом & R & Відсутній журнал безпекових подій (зміна ролей, паролів, видалення): д & 4,3 & Medium & 4 & середній \\ \hline
+T16 & P5 Адмінка Django / залежності & E & Відомі вразливості Django 1.8.3 (відкрите перенаправлення, DNS rebindi & 6,1 & Medium & 4 & середній \\ \hline
+T17 & D1 БД — паролі & I & Хеші MD5 дозволяють швидкий офлайн-перебір паролів у разі витоку БД & 5,9 & Medium & 2 & низький \\ \hline
+T18 & P1 Вхід (login) & S & Перебір паролів без обмеження кількості спроб & 7,4 & High & 6 & високий \\ \hline
+\end{longtable}
+\par\noindent{\footnotesize STRIDE: S — підміна, T — підробка, R — заперечення, I — розкриття, D — відмова, E — підвищення привілеїв.}
+\end{small}

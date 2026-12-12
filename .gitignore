@@ -8,3 +8,10 @@ report/build/
 *.out
 results/**/raw/*.json
 !results/**/sbom.cdx.json
+report/build.log
+report/*.aux
+report/*.fls
+report/*.fdb_latexmk
+report/*.toc
+report/*.out
+report/*.synctex.gz

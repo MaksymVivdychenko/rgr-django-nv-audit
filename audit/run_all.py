@@ -108,6 +108,9 @@ def threats():
     out = os.path.join(RESULTS, "threat_model")
     rows = []
     for t in read_csv(os.path.join(DATA, "threats.csv")):
+        if t.get(None) or not str(t["cvss"]).startswith("CVSS"):
+            raise SystemExit(f"threats.csv: зсув колонок у рядку {t['id']} "
+                             f"(зайва ';' у полі?) — cvss='{t['cvss']}'")
         score, imp, expl = cvss_base(t["cvss"])
         impact_lvl = 3 if score >= 7 else 2 if score >= 4 else 1
         rank = LIKELIHOOD[t["likelihood"]] * impact_lvl
