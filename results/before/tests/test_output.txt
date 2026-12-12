@@ -1,0 +1,286 @@
+Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+Operations to perform:
+  Synchronize unmigrated apps: staticfiles, messages
+  Apply all migrations: contenttypes, admin, auth, taskManager
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+  Installing custom SQL...
+Running migrations:
+  Rendering model states... DONE
+  Applying contenttypes.0001_initial... OK
+  Applying auth.0001_initial... OK
+  Applying admin.0001_initial... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying taskManager.0001_initial... OK
+  Applying taskManager.0002_auto_20141010_2102... OK
+  Applying taskManager.0003_auto_20141028_1913... OK
+  Applying taskManager.0004_task_completed... OK
+  Applying taskManager.0005_project_user... OK
+  Applying taskManager.0006_auto_20141209_0644... OK
+  Applying taskManager.0007_delete_assignproject... OK
+  Applying taskManager.0008_project_users_assinged... OK
+  Applying taskManager.0009_task_users_assinged... OK
+  Applying taskManager.0010_auto_20141211_1914... OK
+  Applying taskManager.0011_notes_user... OK
+  Applying taskManager.0012_notes_image_url... OK
+  Applying taskManager.0013_userprofile... OK
+  Applying taskManager.0014_auto_20141224_2059... OK
+  Applying taskManager.0015_auto_20141224_2123... OK
+  Applying taskManager.0016_auto_20141227_0256... OK
+  Applying taskManager.0017_auto_20141227_0427... OK
+  Applying taskManager.0018_task_title... OK
+  Applying taskManager.0019_notes_title... OK
+  Applying taskManager.0020_auto_20150316_0621... OK
+  Applying taskManager.0021_task_due_date... OK
+  Applying taskManager.0022_auto_20150322_2350... OK
+  Applying taskManager.0023_auto_20150324_1650... OK
+  Applying taskManager.0024_auto_20150324_1737... OK
+  Applying taskManager.0025_auto_20150324_2340... OK
+  Applying taskManager.0026_auto_20150324_2342... OK
+  Applying taskManager.0027_auto_20150324_2346... OK
+  Applying taskManager.0028_auto_20150325_0010... OK
+  Applying taskManager.0029_auto_20150325_0015... OK
+  Applying taskManager.0030_auto_20150325_0023... OK
+  Applying taskManager.0031_auto_20150325_0112... OK
+  Applying taskManager.0032_auto_20150325_0155... OK
+  Applying taskManager.0033_auto_20150325_0159... OK
+  Applying taskManager.0034_auto_20150921_1829... OK
+  Applying taskManager.0035_auto_20150921_2024... OK
+  Applying taskManager.0036_auto_20150921_2024... OK
+  Applying taskManager.0037_auto_20150921_2025... OK
+  Applying taskManager.0038_auto_20150921_2027... OK
+made it!
+made it!
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+ Container rgr-v6-app-run-06652651d894 Creating 
+ Container rgr-v6-app-run-06652651d894 Created 
+test_v01_admin_can_open_manage_groups (taskManager.tests.AccessControlTests) ... ok
+test_v01_team_member_cannot_self_promote (taskManager.tests.AccessControlTests) ... FAIL
+test_v02_registration_ignores_superuser_flag (taskManager.tests.AccessControlTests) ... FAIL
+test_v03_can_edit_own_profile (taskManager.tests.AccessControlTests) ... ERROR
+test_v03_cannot_edit_other_profile (taskManager.tests.AccessControlTests) ... ERROR
+test_v04_task_details_anonymous_redirected (taskManager.tests.AccessControlTests) ... FAIL
+test_v04_task_details_member_allowed (taskManager.tests.AccessControlTests) ... ok
+test_v04_task_details_non_member_forbidden (taskManager.tests.AccessControlTests) ... FAIL
+test_v05_download_non_member_forbidden (taskManager.tests.AccessControlTests) ... ERROR
+test_v06_project_edit_non_member_forbidden (taskManager.tests.AccessControlTests) ... FAIL
+test_v07_project_delete_manager_member_allowed (taskManager.tests.AccessControlTests) ... ok
+test_v07_project_delete_non_member_forbidden (taskManager.tests.AccessControlTests) ... FAIL
+test_v07_project_delete_rejects_get (taskManager.tests.AccessControlTests) ... FAIL
+test_v08_settings_admin_allowed (taskManager.tests.AccessControlTests) ... ok
+test_v08_settings_non_admin_forbidden (taskManager.tests.AccessControlTests) ... FAIL
+
+======================================================================
+ERROR: test_v03_can_edit_own_profile (taskManager.tests.AccessControlTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.5/site-packages/django/db/backends/utils.py", line 64, in execute
+    return self.cursor.execute(sql, params)
+  File "/usr/local/lib/python3.5/site-packages/django/db/backends/sqlite3/base.py", line 318, in execute
+    return Database.Cursor.execute(self, query, params)
+sqlite3.IntegrityError: NOT NULL constraint failed: auth_user.username
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/srv/app/taskManager/tests.py", line 91, in test_v03_can_edit_own_profile
+    {"email": "ken-new@x.test"})
+  File "/usr/local/lib/python3.5/site-packages/django/test/client.py", line 512, in post
+    secure=secure, **extra)
+  File "/usr/local/lib/python3.5/site-packages/django/test/client.py", line 313, in post
+    secure=secure, **extra)
+  File "/usr/local/lib/python3.5/site-packages/django/test/client.py", line 379, in generic
+    return self.request(**r)
+  File "/usr/local/lib/python3.5/site-packages/django/test/client.py", line 466, in request
+    six.reraise(*exc_info)
+  File "/usr/local/lib/python3.5/site-packages/django/utils/six.py", line 659, in reraise
+    raise value
+  File "/usr/local/lib/python3.5/site-packages/django/core/handlers/base.py", line 132, in get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/usr/local/lib/python3.5/site-packages/django/views/decorators/csrf.py", line 58, in wrapped_view
+    return view_func(*args, **kwargs)
+  File "/srv/app/taskManager/views.py", line 732, in profile_by_id
+    user.save()
+  File "/usr/local/lib/python3.5/site-packages/django/db/models/base.py", line 710, in save
+    force_update=force_update, update_fields=update_fields)
+  File "/usr/local/lib/python3.5/site-packages/django/db/models/base.py", line 738, in save_base
+    updated = self._save_table(raw, cls, force_insert, force_update, using, update_fields)
+  File "/usr/local/lib/python3.5/site-packages/django/db/models/base.py", line 803, in _save_table
+    forced_update)
+  File "/usr/local/lib/python3.5/site-packages/django/db/models/base.py", line 853, in _do_update
+    return filtered._update(values) > 0
+  File "/usr/local/lib/python3.5/site-packages/django/db/models/query.py", line 580, in _update
+    return query.get_compiler(self.db).execute_sql(CURSOR)
+  File "/usr/local/lib/python3.5/site-packages/django/db/models/sql/compiler.py", line 1062, in execute_sql
+    cursor = super(SQLUpdateCompiler, self).execute_sql(result_type)
+  File "/usr/local/lib/python3.5/site-packages/django/db/models/sql/compiler.py", line 840, in execute_sql
+    cursor.execute(sql, params)
+  File "/usr/local/lib/python3.5/site-packages/django/db/backends/utils.py", line 64, in execute
+    return self.cursor.execute(sql, params)
+  File "/usr/local/lib/python3.5/site-packages/django/db/utils.py", line 97, in __exit__
+    six.reraise(dj_exc_type, dj_exc_value, traceback)
+  File "/usr/local/lib/python3.5/site-packages/django/utils/six.py", line 658, in reraise
+    raise value.with_traceback(tb)
+  File "/usr/local/lib/python3.5/site-packages/django/db/backends/utils.py", line 64, in execute
+    return self.cursor.execute(sql, params)
+  File "/usr/local/lib/python3.5/site-packages/django/db/backends/sqlite3/base.py", line 318, in execute
+    return Database.Cursor.execute(self, query, params)
+django.db.utils.IntegrityError: NOT NULL constraint failed: auth_user.username
+
+======================================================================
+ERROR: test_v03_cannot_edit_other_profile (taskManager.tests.AccessControlTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.5/site-packages/django/db/backends/utils.py", line 64, in execute
+    return self.cursor.execute(sql, params)
+  File "/usr/local/lib/python3.5/site-packages/django/db/backends/sqlite3/base.py", line 318, in execute
+    return Database.Cursor.execute(self, query, params)
+sqlite3.IntegrityError: NOT NULL constraint failed: auth_user.username
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/srv/app/taskManager/tests.py", line 84, in test_v03_cannot_edit_other_profile
+    {"email": "attacker@x.test"})
+  File "/usr/local/lib/python3.5/site-packages/django/test/client.py", line 512, in post
+    secure=secure, **extra)
+  File "/usr/local/lib/python3.5/site-packages/django/test/client.py", line 313, in post
+    secure=secure, **extra)
+  File "/usr/local/lib/python3.5/site-packages/django/test/client.py", line 379, in generic
+    return self.request(**r)
+  File "/usr/local/lib/python3.5/site-packages/django/test/client.py", line 466, in request
+    six.reraise(*exc_info)
+  File "/usr/local/lib/python3.5/site-packages/django/utils/six.py", line 659, in reraise
+    raise value
+  File "/usr/local/lib/python3.5/site-packages/django/core/handlers/base.py", line 132, in get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/usr/local/lib/python3.5/site-packages/django/views/decorators/csrf.py", line 58, in wrapped_view
+    return view_func(*args, **kwargs)
+  File "/srv/app/taskManager/views.py", line 732, in profile_by_id
+    user.save()
+  File "/usr/local/lib/python3.5/site-packages/django/db/models/base.py", line 710, in save
+    force_update=force_update, update_fields=update_fields)
+  File "/usr/local/lib/python3.5/site-packages/django/db/models/base.py", line 738, in save_base
+    updated = self._save_table(raw, cls, force_insert, force_update, using, update_fields)
+  File "/usr/local/lib/python3.5/site-packages/django/db/models/base.py", line 803, in _save_table
+    forced_update)
+  File "/usr/local/lib/python3.5/site-packages/django/db/models/base.py", line 853, in _do_update
+    return filtered._update(values) > 0
+  File "/usr/local/lib/python3.5/site-packages/django/db/models/query.py", line 580, in _update
+    return query.get_compiler(self.db).execute_sql(CURSOR)
+  File "/usr/local/lib/python3.5/site-packages/django/db/models/sql/compiler.py", line 1062, in execute_sql
+    cursor = super(SQLUpdateCompiler, self).execute_sql(result_type)
+  File "/usr/local/lib/python3.5/site-packages/django/db/models/sql/compiler.py", line 840, in execute_sql
+    cursor.execute(sql, params)
+  File "/usr/local/lib/python3.5/site-packages/django/db/backends/utils.py", line 64, in execute
+    return self.cursor.execute(sql, params)
+  File "/usr/local/lib/python3.5/site-packages/django/db/utils.py", line 97, in __exit__
+    six.reraise(dj_exc_type, dj_exc_value, traceback)
+  File "/usr/local/lib/python3.5/site-packages/django/utils/six.py", line 658, in reraise
+    raise value.with_traceback(tb)
+  File "/usr/local/lib/python3.5/site-packages/django/db/backends/utils.py", line 64, in execute
+    return self.cursor.execute(sql, params)
+  File "/usr/local/lib/python3.5/site-packages/django/db/backends/sqlite3/base.py", line 318, in execute
+    return Database.Cursor.execute(self, query, params)
+django.db.utils.IntegrityError: NOT NULL constraint failed: auth_user.username
+
+======================================================================
+ERROR: test_v05_download_non_member_forbidden (taskManager.tests.AccessControlTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/srv/app/taskManager/tests.py", line 114, in test_v05_download_non_member_forbidden
+    self.assertEqual(self.client.get("/taskManager/download/%d/" % self.file.id)
+  File "/usr/local/lib/python3.5/site-packages/django/test/client.py", line 500, in get
+    **extra)
+  File "/usr/local/lib/python3.5/site-packages/django/test/client.py", line 303, in get
+    return self.generic('GET', path, secure=secure, **r)
+  File "/usr/local/lib/python3.5/site-packages/django/test/client.py", line 379, in generic
+    return self.request(**r)
+  File "/usr/local/lib/python3.5/site-packages/django/test/client.py", line 466, in request
+    six.reraise(*exc_info)
+  File "/usr/local/lib/python3.5/site-packages/django/utils/six.py", line 659, in reraise
+    raise value
+  File "/usr/local/lib/python3.5/site-packages/django/core/handlers/base.py", line 132, in get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/srv/app/taskManager/views.py", line 213, in download
+    'rb')
+FileNotFoundError: [Errno 2] No such file or directory: '/srv/app/taskManager/static/taskManager/uploads/b.txt'
+
+======================================================================
+FAIL: test_v01_team_member_cannot_self_promote (taskManager.tests.AccessControlTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/srv/app/taskManager/tests.py", line 63, in test_v01_team_member_cannot_self_promote
+    .groups.filter(name="admin_g").exists())
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_v02_registration_ignores_superuser_flag (taskManager.tests.AccessControlTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/srv/app/taskManager/tests.py", line 76, in test_v02_registration_ignores_superuser_flag
+    self.assertFalse(u.is_superuser)
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_v04_task_details_anonymous_redirected (taskManager.tests.AccessControlTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/srv/app/taskManager/tests.py", line 98, in test_v04_task_details_anonymous_redirected
+    self.assertEqual(r.status_code, 302)
+AssertionError: 200 != 302
+
+======================================================================
+FAIL: test_v04_task_details_non_member_forbidden (taskManager.tests.AccessControlTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/srv/app/taskManager/tests.py", line 103, in test_v04_task_details_non_member_forbidden
+    self.assertEqual(r.status_code, 403)
+AssertionError: 200 != 403
+
+======================================================================
+FAIL: test_v06_project_edit_non_member_forbidden (taskManager.tests.AccessControlTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/srv/app/taskManager/tests.py", line 123, in test_v06_project_edit_non_member_forbidden
+    self.assertEqual(Project.objects.get(pk=self.proj.id).title, "punks")
+AssertionError: 'PWNED' != 'punks'
+- PWNED
++ punks
+
+
+======================================================================
+FAIL: test_v07_project_delete_non_member_forbidden (taskManager.tests.AccessControlTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/srv/app/taskManager/tests.py", line 134, in test_v07_project_delete_non_member_forbidden
+    self.assertEqual(r.status_code, 403)
+AssertionError: 302 != 403
+
+======================================================================
+FAIL: test_v07_project_delete_rejects_get (taskManager.tests.AccessControlTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/srv/app/taskManager/tests.py", line 128, in test_v07_project_delete_rejects_get
+    self.assertEqual(r.status_code, 405)
+AssertionError: 302 != 405
+
+======================================================================
+FAIL: test_v08_settings_non_admin_forbidden (taskManager.tests.AccessControlTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/srv/app/taskManager/tests.py", line 145, in test_v08_settings_non_admin_forbidden
+    self.assertEqual(self.client.get("/taskManager/settings/").status_code, 403)
+AssertionError: 200 != 403
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.201s
+
+FAILED (failures=8, errors=3)
+

@@ -72,7 +72,9 @@ class UserForm(forms.ModelForm):
     """ User registration form """
     class Meta:
         model = User
-        exclude = ['groups', 'user_permissions', 'last_login', 'date_joined', 'is_active']
+        # V-02 (CWE-915): лише дозволені поля. exclude приймав би й is_superuser,
+        # is_staff, groups тощо з тіла запиту (масове присвоєння).
+        fields = ['username', 'first_name', 'last_name', 'email', 'password']
 
 
 class ProjectFileForm(forms.Form):

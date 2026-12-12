@@ -1,0 +1,6 @@
+V-05: IDOR: завантаження чужих файлів
+phase=after  exploited=no
+доказ: файл анонімові недоступний
+
+Протокол HTTP:
+  [анонімне завантаження файла id=1] GET http://app:8000/taskManager/login/ -> HTTP 200

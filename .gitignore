@@ -6,3 +6,5 @@ report/build/
 *.log
 *.toc
 *.out
+results/**/raw/*.json
+!results/**/sbom.cdx.json

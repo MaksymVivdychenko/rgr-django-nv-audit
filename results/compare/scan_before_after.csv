@@ -1,0 +1,5 @@
+﻿tool;total_before;TP_before;total_after;TP_after;delta_TP
+Bandit;5;3;5;3;0
+Semgrep;19;16;9;6;-10
+gitleaks;0;0;0;0;0
+pip-audit;29;7;29;7;0

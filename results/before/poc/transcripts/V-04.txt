@@ -1,0 +1,6 @@
+V-04: IDOR: читання чужих задач
+phase=before  exploited=yes
+доказ: анонім бачить назву задачі 'CAKE'
+
+Протокол HTTP:
+  [анонімний GET задачі проєкту 2] GET http://app:8000/taskManager/2/9/ -> HTTP 200

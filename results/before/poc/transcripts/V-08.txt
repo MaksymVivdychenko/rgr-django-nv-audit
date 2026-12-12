@@ -1,0 +1,6 @@
+V-08: Розкриття оточення через /settings/
+phase=before  exploited=yes
+доказ: анонім бачить змінні оточення сервера (DJANGO_SETTINGS_MODULE)
+
+Протокол HTTP:
+  [анонімний GET /settings/] GET http://app:8000/taskManager/settings/ -> HTTP 200

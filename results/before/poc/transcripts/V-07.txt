@@ -1,0 +1,8 @@
+V-07: Видалення проєкту без авторизації (GET)
+phase=before  exploited=yes
+доказ: проєкт 'test2' у дашборді власника: до=True, після=False
+
+Протокол HTTP:
+  [дашборд dade до атаки] GET http://app:8000/taskManager/dashboard/ -> HTTP 200
+  [анонімне видалення проєкту 8 (GET)] GET http://app:8000/taskManager/dashboard/ -> HTTP 200  (GET без автентифікації)
+  [дашборд dade після атаки] GET http://app:8000/taskManager/dashboard/ -> HTTP 200

@@ -1,0 +1,80 @@
+Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+Operations to perform:
+  Synchronize unmigrated apps: staticfiles, messages
+  Apply all migrations: contenttypes, taskManager, admin, auth
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+  Installing custom SQL...
+Running migrations:
+  Rendering model states... DONE
+  Applying contenttypes.0001_initial... OK
+  Applying auth.0001_initial... OK
+  Applying admin.0001_initial... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying taskManager.0001_initial... OK
+  Applying taskManager.0002_auto_20141010_2102... OK
+  Applying taskManager.0003_auto_20141028_1913... OK
+  Applying taskManager.0004_task_completed... OK
+  Applying taskManager.0005_project_user... OK
+  Applying taskManager.0006_auto_20141209_0644... OK
+  Applying taskManager.0007_delete_assignproject... OK
+  Applying taskManager.0008_project_users_assinged... OK
+  Applying taskManager.0009_task_users_assinged... OK
+  Applying taskManager.0010_auto_20141211_1914... OK
+  Applying taskManager.0011_notes_user... OK
+  Applying taskManager.0012_notes_image_url... OK
+  Applying taskManager.0013_userprofile... OK
+  Applying taskManager.0014_auto_20141224_2059... OK
+  Applying taskManager.0015_auto_20141224_2123... OK
+  Applying taskManager.0016_auto_20141227_0256... OK
+  Applying taskManager.0017_auto_20141227_0427... OK
+  Applying taskManager.0018_task_title... OK
+  Applying taskManager.0019_notes_title... OK
+  Applying taskManager.0020_auto_20150316_0621... OK
+  Applying taskManager.0021_task_due_date... OK
+  Applying taskManager.0022_auto_20150322_2350... OK
+  Applying taskManager.0023_auto_20150324_1650... OK
+  Applying taskManager.0024_auto_20150324_1737... OK
+  Applying taskManager.0025_auto_20150324_2340... OK
+  Applying taskManager.0026_auto_20150324_2342... OK
+  Applying taskManager.0027_auto_20150324_2346... OK
+  Applying taskManager.0028_auto_20150325_0010... OK
+  Applying taskManager.0029_auto_20150325_0015... OK
+  Applying taskManager.0030_auto_20150325_0023... OK
+  Applying taskManager.0031_auto_20150325_0112... OK
+  Applying taskManager.0032_auto_20150325_0155... OK
+  Applying taskManager.0033_auto_20150325_0159... OK
+  Applying taskManager.0034_auto_20150921_1829... OK
+  Applying taskManager.0035_auto_20150921_2024... OK
+  Applying taskManager.0036_auto_20150921_2024... OK
+  Applying taskManager.0037_auto_20150921_2025... OK
+  Applying taskManager.0038_auto_20150921_2027... OK
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+ Container rgr-v6-app-run-cb50ee0fe47d Creating 
+ Container rgr-v6-app-run-cb50ee0fe47d Created 
+test_v01_admin_can_open_manage_groups (taskManager.tests.AccessControlTests) ... ok
+test_v01_team_member_cannot_self_promote (taskManager.tests.AccessControlTests) ... ok
+test_v02_registration_ignores_superuser_flag (taskManager.tests.AccessControlTests) ... ok
+test_v03_can_edit_own_profile (taskManager.tests.AccessControlTests) ... ok
+test_v03_cannot_edit_other_profile (taskManager.tests.AccessControlTests) ... ok
+test_v04_task_details_anonymous_redirected (taskManager.tests.AccessControlTests) ... ok
+test_v04_task_details_member_allowed (taskManager.tests.AccessControlTests) ... ok
+test_v04_task_details_non_member_forbidden (taskManager.tests.AccessControlTests) ... ok
+test_v05_download_non_member_forbidden (taskManager.tests.AccessControlTests) ... ok
+test_v06_project_edit_non_member_forbidden (taskManager.tests.AccessControlTests) ... ok
+test_v07_project_delete_manager_member_allowed (taskManager.tests.AccessControlTests) ... ok
+test_v07_project_delete_non_member_forbidden (taskManager.tests.AccessControlTests) ... ok
+test_v07_project_delete_rejects_get (taskManager.tests.AccessControlTests) ... ok
+test_v08_settings_admin_allowed (taskManager.tests.AccessControlTests) ... ok
+test_v08_settings_non_admin_forbidden (taskManager.tests.AccessControlTests) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.233s
+
+OK

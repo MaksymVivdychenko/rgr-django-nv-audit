@@ -1,0 +1,16 @@
+﻿test;before;after
+test_v01_admin_can_open_manage_groups;ok;ok
+test_v01_team_member_cannot_self_promote;FAIL;ok
+test_v02_registration_ignores_superuser_flag;FAIL;ok
+test_v03_can_edit_own_profile;ERROR;ok
+test_v03_cannot_edit_other_profile;ERROR;ok
+test_v04_task_details_anonymous_redirected;FAIL;ok
+test_v04_task_details_member_allowed;ok;ok
+test_v04_task_details_non_member_forbidden;FAIL;ok
+test_v05_download_non_member_forbidden;ERROR;ok
+test_v06_project_edit_non_member_forbidden;FAIL;ok
+test_v07_project_delete_manager_member_allowed;ok;ok
+test_v07_project_delete_non_member_forbidden;FAIL;ok
+test_v07_project_delete_rejects_get;FAIL;ok
+test_v08_settings_admin_allowed;ok;ok
+test_v08_settings_non_admin_forbidden;FAIL;ok

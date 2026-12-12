@@ -1,0 +1,8 @@
+V-01: Підвищення привілеїв через manage_groups
+phase=after  exploited=no
+доказ: роль ken: 'Team Member' -> 'Team Member'
+
+Протокол HTTP:
+  [роль ken до атаки] GET http://app:8000/taskManager/profile_view/4 -> HTTP 200
+  [POST додати ken до admin_g] GET http://app:8000/taskManager/dashboard/ -> HTTP 200  (accesslevel=admin_g)
+  [роль ken після атаки] GET http://app:8000/taskManager/profile_view/4 -> HTTP 200

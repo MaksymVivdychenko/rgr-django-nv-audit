@@ -1,0 +1,5 @@
+﻿tool;total;TP;FP;untriaged
+Bandit;5;3;2;0
+Semgrep;9;6;3;0
+gitleaks;0;0;0;0
+pip-audit;29;7;22;0

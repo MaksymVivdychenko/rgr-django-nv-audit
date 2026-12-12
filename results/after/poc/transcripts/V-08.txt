@@ -1,0 +1,6 @@
+V-08: Розкриття оточення через /settings/
+phase=after  exploited=no
+доказ: сторінку налаштувань анонімові закрито
+
+Протокол HTTP:
+  [анонімний GET /settings/] GET http://app:8000/taskManager/login/ -> HTTP 200

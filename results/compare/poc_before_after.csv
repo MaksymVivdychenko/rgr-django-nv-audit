@@ -1,0 +1,9 @@
+﻿vuln;title;exploited_before;exploited_after
+V-01;Підвищення привілеїв через manage_groups;yes;no
+V-02;Масове присвоєння is_superuser під час реєстрації;yes;no
+V-03;Захоплення облікового запису через profile_by_id;yes;no
+V-04;IDOR: читання чужих задач;yes;no
+V-05;IDOR: завантаження чужих файлів;yes;no
+V-06;Відсутня авторизація редагування проєкту;yes;no
+V-07;Видалення проєкту без авторизації (GET);yes;no
+V-08;Розкриття оточення через /settings/;yes;no

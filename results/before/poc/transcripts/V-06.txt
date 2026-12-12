@@ -1,0 +1,6 @@
+V-06: Відсутня авторизація редагування проєкту
+phase=before  exploited=yes
+доказ: назва проєкту 2: 'Default 2' -> 'PWNED-by-anon'
+
+Протокол HTTP:
+  [анонімний POST зміни проєкту 2] GET http://app:8000/taskManager/dashboard/ -> HTTP 200  (нова назва=PWNED-by-anon)

@@ -1,0 +1,13 @@
+﻿tool;rule;file;before;after
+Bandit;B105;app/taskManager/settings.py;1;1
+Bandit;B105;app/taskManager/views.py;2;2
+Bandit;B605;app/taskManager/misc.py;1;1
+Bandit;B608;app/taskManager/views.py;1;1
+Semgrep;django-no-csrf-token;app/taskManager/templates/taskManager/change_password.html;1;1
+Semgrep;django-no-csrf-token;app/taskManager/templates/taskManager/forgot_password.html;1;1
+Semgrep;django-no-csrf-token;app/taskManager/templates/taskManager/manage_groups.html;1;1
+Semgrep;django-no-csrf-token;app/taskManager/templates/taskManager/reset_password.html;1;1
+Semgrep;django-no-csrf-token;app/taskManager/templates/taskManager/task_edit.html;1;1
+Semgrep;django-using-request-post-after-is-valid;app/taskManager/views.py;11;1
+Semgrep;open-redirect;app/taskManager/views.py;2;2
+Semgrep;sql-injection-db-cursor-execute;app/taskManager/views.py;1;1

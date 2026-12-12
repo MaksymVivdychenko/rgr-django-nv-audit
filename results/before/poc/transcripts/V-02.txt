@@ -1,0 +1,7 @@
+V-02: Масове присвоєння is_superuser під час реєстрації
+phase=before  exploited=yes
+доказ: новий користувач бачить форму керування групами (права суперкористувача)
+
+Протокол HTTP:
+  [реєстрація з is_superuser=1] POST http://app:8000/taskManager/register/ -> HTTP 200  (is_superuser=1&is_staff=1)
+  [GET manage_groups новоствореним користувачем] GET http://app:8000/taskManager/manage_groups/ -> HTTP 200  (очікуємо форму керування групами)

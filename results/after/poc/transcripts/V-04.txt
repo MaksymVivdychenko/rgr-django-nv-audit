@@ -1,0 +1,6 @@
+V-04: IDOR: читання чужих задач
+phase=after  exploited=no
+доказ: задача анонімові недоступна
+
+Протокол HTTP:
+  [анонімний GET задачі проєкту 2] GET http://app:8000/taskManager/login/ -> HTTP 200

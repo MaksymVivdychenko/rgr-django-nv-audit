@@ -1,0 +1,30 @@
+﻿id;verdict;rationale
+PYSEC-2019-16;FP;Вада в django.contrib.auth.forms.PasswordResetForm; застосунок має власне скидання пароля з точним збігом e-mail і цю форму не використовує.
+PYSEC-2017-9;TP;is_safe_url використовується формою входу адмінки (/admin/login/?next=) — відкрите перенаправлення досяжне.
+PYSEC-2015-11;FP;Потребує передачі даних користувача у фільтр date/get_format як формату; у шаблонах застосунку такого немає.
+PYSEC-2016-3;FP;Обхід CSRF через розбір cookie Google Analytics; на сайті немає Google Analytics.
+PYSEC-2021-98;FP;Вада в django.contrib.admindocs, який не встановлено (INSTALLED_APPS).
+PYSEC-2018-6;FP;ReDoS у Truncator.chars()/words(); фільтри truncatechars/truncatewords у шаблонах застосунку не використовуються.
+PYSEC-2016-18;TP;DNS rebinding при DEBUG=True і порожньому ALLOWED_HOSTS — саме така конфігурація в settings.py.
+PYSEC-2016-15;TP;is_safe_url з URL, що містять облікові дані; досяжне через параметр next форми входу адмінки.
+PYSEC-2016-16;TP;Перелічення користувачів за часом перевірки пароля; застосовне (до того ж форма входу застосунку явно розрізняє неіснуючого користувача).
+PYSEC-2016-2;TP;XSS у JavaScript адмінки (RelatedObjectLookups.js); адмінку ввімкнено в urls.py, вплив обмежений персоналом.
+PYSEC-2016-17;FP;Стосується лише тестової БД Oracle; застосунок використовує SQLite.
+PYSEC-2018-5;FP;ReDoS у фільтрі urlize, який у шаблонах застосунку не використовується.
+PYSEC-2017-10;TP;django.views.static.serve обслуговує статику на стенді (runserver, DEBUG=True) — перенаправлення досяжне.
+PYSEC-2015-22;FP;Переповнення сховища сесій порожніми записами; застосунок використовує signed_cookies, сесії на сервері не зберігаються.
+PYSEC-2026-1297;FP;Перелічення e-mail через PasswordResetForm; форма не використовується.
+PYSEC-2026-3717;FP;GeoDjango (django.contrib.gis) не встановлено.
+PYSEC-2026-4035;FP;GeoDjango (django.contrib.gis) не встановлено.
+GHSA-hmr4-m2h5-33qx;FP;StringAgg (django.contrib.postgres) і PostgreSQL не використовуються.
+GHSA-8x94-hmjh-97hq;FP;Клас FileResponse не використовується; завантаження реалізоване через HttpResponse (власна вада заголовка — окремо).
+GHSA-7xr5-9hcq-chf9;TP;Журналювання request.path без екранування (logger django.request, «Not Found: %s») є і в 1.8 — ін'єкція в журнал; вплив низький.
+GHSA-6w2r-r2m5-xq5w;FP;FilteredRelation з'явився в Django 2.0; у 1.8 цього коду немає, застосунок його не використовує.
+GHSA-qw25-v68c-qjf3;FP;Проблема NFKC-нормалізації лише на Windows; застосунок працює в Linux-контейнері.
+GHSA-frmv-pr5f-9mcr;FP;Потребує передачі словника від користувача у filter(**kwargs) з ключем _connector; у коді застосунку такого немає.
+GHSA-923m-gv2p-w5qp;FP;Стосується кешувальних middleware/декораторів, які не використовуються.
+GHSA-h7pc-vwp9-298g;FP;HttpRequest.get_signed_cookie не використовується (сесії підписує бекенд signed_cookies через signing.dumps).
+GHSA-8cjm-8mp7-r2xf;FP;UpdateCacheMiddleware не використовується.
+GHSA-3h9f-r86x-qvjx;FP;UpdateCacheMiddleware/cache_page не використовуються.
+GHSA-crhf-3pfg-w68w;FP;GeoDjango (GDALRaster) не встановлено.
+GHSA-8qcx-xf44-272x;FP;DomainNameValidator з'явився в Django 5.1; у 1.8 його немає.

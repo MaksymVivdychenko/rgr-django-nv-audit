@@ -31,9 +31,13 @@ from django.contrib.auth import login as auth_login
 from django.contrib.auth.models import Group, User
 from django.contrib.auth import logout
 
+from django.http import HttpResponseForbidden
+from django.views.decorators.http import require_POST
+
 from taskManager.models import Task, Project, Notes, File, UserProfile
 from taskManager.misc import store_uploaded_file
 from taskManager.forms import UserForm, ProjectFileForm, ProfileForm
+from taskManager import access
 
 
 def manage_tasks(request, project_id):
@@ -115,6 +119,11 @@ def manage_groups(request):
 
     if user.is_authenticated():
 
+        # V-01 (CWE-862): керування групами дозволене лише адміністраторам —
+        # перевірка діє і для POST, а не лише для показу сторінки (GET).
+        if not access.is_admin(user):
+            return redirect('/taskManager/', {'permission': False})
+
         user_list = User.objects.order_by('date_joined')
 
         if request.method == 'POST':
@@ -152,26 +161,27 @@ def manage_groups(request):
                     RequestContext(request))
 
         else:
-            if user.has_perm('can_change_group'):
-                return render_to_response(
-                    'taskManager/manage_groups.html',
-                    {
-                        'users': user_list,
-                        'logged_in': True},
-                    RequestContext(request))
-            else:
-                return redirect('/taskManager/', {'permission': False})
+            return render_to_response(
+                'taskManager/manage_groups.html',
+                {
+                    'users': user_list,
+                    'logged_in': True},
+                RequestContext(request))
 
     return redirect('/taskManager/', {'logged_in': False})
 
 # A4: Insecure Direct Object Reference (IDOR)
 
 
+@access.login_required
 def upload(request, project_id):
+
+    proj = Project.objects.get(pk=project_id)
+    if not access.is_member(request.user, proj):
+        return HttpResponseForbidden('Access denied')
 
     if request.method == 'POST':
 
-        proj = Project.objects.get(pk=project_id)
         form = ProjectFileForm(request.POST, request.FILES)
 
         if form.is_valid():
@@ -203,9 +213,13 @@ def upload(request, project_id):
 # A4: Insecure Direct Object Reference (IDOR)
 
 
+@access.login_required
 def download(request, file_id):
 
     file = File.objects.get(pk=file_id)
+    # V-05 (CWE-639): завантаження лише учасникам проєкту, якому належить файл.
+    if not access.is_member(request.user, file.project):
+        return HttpResponseForbidden('Access denied')
     abspath = open(
         os.path.dirname(
             os.path.realpath(__file__)) +
@@ -237,11 +251,14 @@ def download_profile_pic(request, user_id):
 # A4: Insecure Direct Object Reference (IDOR)
 
 
+@access.login_required
 def task_create(request, project_id):
 
-    if request.method == 'POST':
+    proj = Project.objects.get(pk=project_id)
+    if not access.is_member(request.user, proj):
+        return HttpResponseForbidden('Access denied')
 
-        proj = Project.objects.get(pk=project_id)
+    if request.method == 'POST':
 
         text = request.POST.get('text', False)
         task_title = request.POST.get('task_title', False)
@@ -270,10 +287,13 @@ def task_create(request, project_id):
 # A4: Insecure Direct Object Reference (IDOR)
 
 
+@access.login_required
 def task_edit(request, project_id, task_id):
 
     proj = Project.objects.get(pk=project_id)
     task = Task.objects.get(pk=task_id)
+    if not access.is_member(request.user, proj):
+        return HttpResponseForbidden('Access denied')
 
     if request.method == 'POST':
 
@@ -296,9 +316,12 @@ def task_edit(request, project_id, task_id):
 # A4: Insecure Direct Object Reference (IDOR)
 
 
+@access.login_required
 def task_delete(request, project_id, task_id):
     proj = Project.objects.get(pk=project_id)
     task = Task.objects.get(pk=task_id)
+    if not access.is_member(request.user, proj):
+        return HttpResponseForbidden('Access denied')
     if proj is not None:
         if task is not None and task.project == proj:
             task.delete()
@@ -308,9 +331,12 @@ def task_delete(request, project_id, task_id):
 # A4: Insecure Direct Object Reference (IDOR)
 
 
+@access.login_required
 def task_complete(request, project_id, task_id):
     proj = Project.objects.get(pk=project_id)
     task = Task.objects.get(pk=task_id)
+    if not access.is_member(request.user, proj):
+        return HttpResponseForbidden('Access denied')
     if proj is not None:
         if task is not None and task.project == proj:
             task.completed = not task.completed
@@ -347,9 +373,14 @@ def project_create(request):
 
 
 # A4: Insecure Direct Object Reference (IDOR)
+@access.login_required
 def project_edit(request, project_id):
 
     proj = Project.objects.get(pk=project_id)
+
+    # V-06 (CWE-862): редагувати проєкт може керівник-учасник проєкту або адмін.
+    if not (access.is_manager(request.user) and access.is_member(request.user, proj)):
+        return HttpResponseForbidden('Access denied')
 
     if request.method == 'POST':
 
@@ -373,9 +404,13 @@ def project_edit(request, project_id):
 # A4: Insecure Direct Object Reference (IDOR)
 
 
+@require_POST
+@access.login_required
 def project_delete(request, project_id):
-    # IDOR
+    # V-07 (CWE-862 + CWE-352): лише POST, і лише керівник-учасник або адмін.
     project = Project.objects.get(pk=project_id)
+    if not (access.is_manager(request.user) and access.is_member(request.user, project)):
+        return HttpResponseForbidden('Access denied')
     project.delete()
     return redirect('/taskManager/dashboard')
 
@@ -431,14 +466,19 @@ def register(request):
         # If the two forms are valid...
         if user_form.is_valid():
             # Save the user's form data to the database.
-            user = user_form.save()
+            user = user_form.save(commit=False)
 
             user.set_password(user.password)
 
-            # add user to lowest permission group
+            # V-02 (CWE-915): привілейовані прапорці не приймаються з запиту —
+            # нові користувачі завжди створюються без прав адміністратора.
+            user.is_superuser = False
+            user.is_staff = False
+            user.save()
 
-            #grp = Group.objects.get(name='team_member')
-            # user.groups.add(grp)
+            # Додати користувача до групи з найменшими правами.
+            grp, _ = Group.objects.get_or_create(name='team_member')
+            user.groups.add(grp)
 
             user.userProfile = UserProfile.objects.create(user=user)
             user.userProfile.save()
@@ -527,7 +567,11 @@ def project_details(request, project_id):
 # A4: Insecure Direct Object Reference (IDOR)
 
 
+@access.login_required
 def note_create(request, project_id, task_id):
+    proj = Project.objects.get(pk=project_id)
+    if not access.is_member(request.user, proj):
+        return HttpResponseForbidden('Access denied')
     if request.method == 'POST':
 
         parent_task = Task.objects.get(pk=task_id)
@@ -551,11 +595,14 @@ def note_create(request, project_id, task_id):
 # A4: Insecure Direct Object Reference (IDOR)
 
 
+@access.login_required
 def note_edit(request, project_id, task_id, note_id):
 
     proj = Project.objects.get(pk=project_id)
     task = Task.objects.get(pk=task_id)
     note = Notes.objects.get(pk=note_id)
+    if not access.is_member(request.user, proj):
+        return HttpResponseForbidden('Access denied')
 
     if request.method == 'POST':
 
@@ -578,10 +625,13 @@ def note_edit(request, project_id, task_id, note_id):
 # A4: Insecure Direct Object Reference (IDOR)
 
 
+@access.login_required
 def note_delete(request, project_id, task_id, note_id):
     proj = Project.objects.get(pk=project_id)
     task = Task.objects.get(pk=task_id)
     note = Notes.objects.get(pk=note_id)
+    if not access.is_member(request.user, proj):
+        return HttpResponseForbidden('Access denied')
     if proj is not None:
         if task is not None and task.project == proj:
             if note is not None and note.task == task:
@@ -590,9 +640,14 @@ def note_delete(request, project_id, task_id, note_id):
     return redirect('/taskManager/' + project_id + '/' + task_id)
 
 
+@access.login_required
 def task_details(request, project_id, task_id):
 
     task = Task.objects.get(pk=task_id)
+
+    # V-04 (CWE-639): задача видима лише учасникам її проєкту (адмін — усі).
+    if not access.is_member(request.user, task.project):
+        return HttpResponseForbidden('Access denied')
 
     logged_in = True
 
@@ -707,24 +762,24 @@ def profile(request):
 # A8: Cross Site Request Forgery (CSRF)
 
 
-@csrf_exempt
+@access.login_required
 def profile_by_id(request, user_id):
     user = User.objects.get(pk=user_id)
+
+    # V-03 (CWE-639): редагувати можна лише власний профіль (адмін — будь-який).
+    if not (request.user.pk == user.pk or access.is_admin(request.user)):
+        return HttpResponseForbidden('Access denied')
 
     if request.method == 'POST':
         form = ProfileForm(request.POST, request.FILES)
         if form.is_valid():
-            print("made it!")
-            if request.POST.get('username') != user.username:
-                user.username = request.POST.get('username')
-            if request.POST.get('first_name') != user.first_name:
-                user.first_name = request.POST.get('first_name')
-            if request.POST.get('last_name') != user.last_name:
-                user.last_name = request.POST.get('last_name')
-            if request.POST.get('email') != user.email:
-                user.email = request.POST.get('email')
-            if request.POST.get('password'):
-                user.set_password(request.POST.get('password'))
+            data = form.cleaned_data
+            if data['first_name']:
+                user.first_name = data['first_name']
+            if data['last_name']:
+                user.last_name = data['last_name']
+            if data['email']:
+                user.email = data['email']
             if request.FILES:
                 user.userprofile.image = store_uploaded_file(user.username
                 + "." + request.FILES['picture'].name.split(".")[-1], request.FILES['picture'])
@@ -834,7 +889,11 @@ def change_password(request):
                   {'user': request.user})
 
 
+@access.login_required
 def tm_settings(request):
+    # V-08 (CWE-862): діагностична сторінка з request.META — лише для адміністраторів.
+    if not access.is_admin(request.user):
+        return HttpResponseForbidden('Access denied')
     settings_list = request.META
     return render(request,
                   'taskManager/settings.html',
