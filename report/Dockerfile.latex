@@ -1,7 +1,0 @@
-# Легкий образ для збирання звіту РГР (LuaLaTeX, кирилиця, шрифти TeX Gyre).
-FROM debian:bookworm-slim
-RUN apt-get update && apt-get install -y --no-install-recommends \
-      texlive-luatex texlive-latex-extra texlive-lang-cyrillic \
-      texlive-fonts-recommended texlive-pictures fonts-liberation2 latexmk \
-    && rm -rf /var/lib/apt/lists/*
-WORKDIR /doc

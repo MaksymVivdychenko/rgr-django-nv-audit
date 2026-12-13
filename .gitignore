@@ -1,20 +1,20 @@
+# ─── Python ───
 __pycache__/
 *.pyc
-app/db.sqlite3
-report/build/
-*.aux
-*.log
-*.toc
-*.out
+
+# ─── Локальна БД стенда (створюється в контейнері) ───
+app_*/db.sqlite3
+
+# ─── Не для публікації ───
+# Файли лишаються локально на диску, але не входять до репозиторію.
+# Генератори результатів:
+/audit/run_all.py
+/audit/poc.py
+# Збирачі звіту та сам звіт (LaTeX, PDF, DOCX):
+/tools/
+/report/
+
+# ─── Сирі дампи сканерів (великі) ───
+# У репозиторії лишаються зведені CSV, протоколи PoC, SBOM і версії інструментів.
 results/**/raw/*.json
-!results/**/sbom.cdx.json
-report/build.log
-report/*.aux
-report/*.fls
-report/*.fdb_latexmk
-report/*.toc
-report/*.out
-report/*.synctex.gz
-report/dfd_standalone.pdf
-report/dfd_standalone.aux
-report/dfd_standalone.log
+!results/**/raw/sbom.cdx.json
