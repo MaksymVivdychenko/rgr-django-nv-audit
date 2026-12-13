@@ -31,6 +31,19 @@ TOOLS_IMAGE = "rgr-v6-tools"
 GITLEAKS_IMAGE = "zricethezav/gitleaks:v8.21.2"
 SEMGREP_CONFIGS = ["p/python", "p/django"]  # лише готові набори правил
 
+# Дві версії застосунку — окремі каталоги, без «бігання по комітах»:
+APP_FOR_PHASE = {"before": "app_vulnerable", "after": "app_fixed"}
+APP_DIRS = set(APP_FOR_PHASE.values())
+
+
+def norm_path(p):
+    """Прибирає префікс каталогу версії, щоб шлях був однаковий для обох версій
+    (напр. 'app_vulnerable/taskManager/views.py' -> 'taskManager/views.py').
+    Так тріаж і порівняння «до/після» зіставляються незалежно від версії."""
+    p = p.replace("\\", "/")
+    head, _, tail = p.partition("/")
+    return tail if head in APP_DIRS and tail else p
+
 
 # ------------------------------------------------------------------ CSV
 
@@ -141,19 +154,20 @@ def scan(phase):
     raw = os.path.join(RESULTS, phase, "raw")
     os.makedirs(raw, exist_ok=True)
     work, out = host_path(ROOT), host_path(raw)
+    app = APP_FOR_PHASE[phase]  # каталог версії застосунку для цієї фази
     sg = " ".join(f"--config {c}" for c in SEMGREP_CONFIGS)
     script = (
         "bandit --version | head -1 > /out/versions.txt; semgrep --version >> /out/versions.txt; "
         "pip-audit --version >> /out/versions.txt; "
-        "bandit -q -r app -f json -o /out/bandit.json; "
-        f"semgrep --metrics=off {sg} --json --output /out/semgrep.json app 2>/out/semgrep.log; "
-        "pip-audit -r app/requirements.txt -f json -o /out/pip-audit.json 2>/out/pip-audit.log; "
-        "cyclonedx-py requirements app/requirements.txt -o /out/sbom.cdx.json; true")
+        f"bandit -q -r {app} -f json -o /out/bandit.json; "
+        f"semgrep --metrics=off {sg} --json --output /out/semgrep.json {app} 2>/out/semgrep.log; "
+        f"pip-audit -r {app}/requirements.txt -f json -o /out/pip-audit.json 2>/out/pip-audit.log; "
+        f"cyclonedx-py requirements {app}/requirements.txt -o /out/sbom.cdx.json; true")
     env = dict(os.environ, MSYS_NO_PATHCONV="1")
     run(["docker", "run", "--rm", "-v", f"{work}:/work:ro", "-v", f"{out}:/out", TOOLS_IMAGE,
          "sh", "-c", script], check=True, env=env)
     run(["docker", "run", "--rm", "-v", f"{work}:/work:ro", "-v", f"{out}:/out", GITLEAKS_IMAGE,
-         "dir", "/work/app", "--report-format", "json", "--report-path", "/out/gitleaks.json",
+         "dir", f"/work/{app}", "--report-format", "json", "--report-path", "/out/gitleaks.json",
          "--exit-code", "0"], check=True, env=env, capture_output=True)
     with open(os.path.join(raw, "scan_info.json"), "w", encoding="utf-8") as fh:
         json.dump({"date": dt.date.today().isoformat(), "semgrep_configs": SEMGREP_CONFIGS,
@@ -166,17 +180,18 @@ def findings(phase):
     raw = os.path.join(RESULTS, phase, "raw")
     rows = []  # tool, rule, severity, file, line, code, cwe, message
     for r in json.load(open(os.path.join(raw, "bandit.json"), encoding="utf-8"))["results"]:
-        rows.append(["Bandit", r["test_id"], r["issue_severity"], r["filename"], r["line_number"],
-                     source_line(r["filename"], r["line_number"]), f"CWE-{r['issue_cwe']['id']}",
+        fn = r["filename"]
+        rows.append(["Bandit", r["test_id"], r["issue_severity"], norm_path(fn), r["line_number"],
+                     source_line(fn, r["line_number"]), f"CWE-{r['issue_cwe']['id']}",
                      r["issue_text"]])
     for r in json.load(open(os.path.join(raw, "semgrep.json"), encoding="utf-8"))["results"]:
         cwe = r["extra"].get("metadata", {}).get("cwe", [""])
         cwe = (cwe[0] if isinstance(cwe, list) else cwe).split(":")[0]
-        rows.append(["Semgrep", r["check_id"].split(".")[-1], r["extra"]["severity"], r["path"],
+        rows.append(["Semgrep", r["check_id"].split(".")[-1], r["extra"]["severity"], norm_path(r["path"]),
                      r["start"]["line"], source_line(r["path"], r["start"]["line"]), cwe,
                      r["extra"]["message"].split("\n")[0][:200]])
     for r in json.load(open(os.path.join(raw, "gitleaks.json"), encoding="utf-8")) or []:
-        rows.append(["gitleaks", r["RuleID"], "HIGH", r["File"], r["StartLine"], "", "CWE-798",
+        rows.append(["gitleaks", r["RuleID"], "HIGH", norm_path(r["File"]), r["StartLine"], "", "CWE-798",
                      r["Description"]])
     sca = []
     for d in json.load(open(os.path.join(raw, "pip-audit.json"), encoding="utf-8"))["dependencies"]:
@@ -225,19 +240,22 @@ def findings(phase):
 # ------------------------------------------------------------------ PoC і тести
 
 def poc(phase):
-    run(COMPOSE + ["up", "-d", "--build", "--force-recreate", "--wait", "app"], check=True)
+    # APP_SRC задає, яку версію застосунку збере стенд (build arg у Dockerfile.app).
+    env = dict(os.environ, APP_SRC=APP_FOR_PHASE[phase])
+    run(COMPOSE + ["up", "-d", "--build", "--force-recreate", "--wait", "app"], check=True, env=env)
     run(COMPOSE + ["--profile", "poc", "run", "--rm", "attacker", "python", "/audit/poc.py",
-                   "--phase", phase], check=True)
+                   "--phase", phase], check=True, env=env)
 
 
 def tests(phase):
     out = os.path.join(RESULTS, phase, "tests")
     os.makedirs(out, exist_ok=True)
-    run(COMPOSE + ["build", "app"], check=True)
+    env = dict(os.environ, APP_SRC=APP_FOR_PHASE[phase])  # версія застосунку для цієї фази
+    run(COMPOSE + ["build", "app"], check=True, env=env)
     p = run(COMPOSE + ["run", "--rm", "--no-deps", "--entrypoint", "", "-e",
                        "PYTHONWARNINGS=ignore", "app", "python", "manage.py",
                        "test", "taskManager", "-v", "2"], capture_output=True, text=True,
-            encoding="utf-8", errors="replace")
+            encoding="utf-8", errors="replace", env=env)
     log = p.stdout + p.stderr
     with open(os.path.join(out, "test_output.txt"), "w", encoding="utf-8") as fh:
         fh.write(log)

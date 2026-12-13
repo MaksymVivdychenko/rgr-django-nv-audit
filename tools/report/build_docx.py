@@ -703,23 +703,30 @@ def build():
 
     # ---- Додатки
     b.heading("Додаток А. Структура репозиторію та відтворення", structural=True)
-    b.p("Репозиторій роботи містить середовище розгортання, виправлення й регресійні "
-        "тести. Відтворення результатів з кореня репозиторію:")
+    b.rich([("Репозиторій містить дві незалежні версії застосунку — ", ""),
+            ("app_vulnerable/", "m"), (" (оригінальна вразлива) і ", ""),
+            ("app_fixed/", "m"), (" (з виправленнями контролю доступу), — а також "
+             "середовище розгортання й регресійні тести. Фаза ", ""), ("before", "m"),
+            (" працює з вразливою версією, ", ""), ("after", "m"), (" — з виправленою; "
+             "перемикання версій не потребує жодних операцій з git. Відтворення "
+             "результатів з кореня репозиторію:", "")])
     b.code_block([
         "docker build -t rgr-v6-tools -f stand/Dockerfile.tools stand",
         "python audit/run_all.py threats                 # модель загроз",
-        "python audit/run_all.py scan  --phase before    # сканування",
+        "python audit/run_all.py scan  --phase before    # сканування app_vulnerable/",
         "python audit/run_all.py poc   --phase before    # підтвердження (8/8)",
         "python audit/run_all.py tests --phase before    # тести (до)",
-        "# ... застосувати виправлення ...",
-        "python audit/run_all.py scan  --phase after",
+        "python audit/run_all.py scan  --phase after     # сканування app_fixed/",
         "python audit/run_all.py poc   --phase after     # підтвердження (0/8)",
         "python audit/run_all.py tests --phase after     # усі тести проходять",
         "python audit/run_all.py compare                 # таблиці до/після",
         "python tools/report/build_docx.py               # цей звіт",
     ])
-    b.p("Стенд (stand/docker-compose.yml) розгортає ціль лише у внутрішній мережі без "
-        "маршруту назовні; перевірки виконуються з окремого контейнера в тій самій мережі.")
+    b.rich([("Фаза вибирає версію через змінну ", ""), ("APP_SRC", "m"), (": сканери "
+             "працюють із відповідним каталогом, а стенд (", ""),
+            ("stand/docker-compose.yml", "m"), (") збирає з нього образ цілі. Стенд "
+             "розгортає ціль лише у внутрішній мережі без маршруту назовні; перевірки "
+             "виконуються з окремого контейнера в тій самій мережі.", "")])
 
     b.heading("Додаток Б. Склад теки результатів", structural=True)
     b.bullets([

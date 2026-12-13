@@ -1,7 +1,7 @@
 Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
 Operations to perform:
-  Synchronize unmigrated apps: staticfiles, messages
-  Apply all migrations: contenttypes, taskManager, admin, auth
+  Synchronize unmigrated apps: messages, staticfiles
+  Apply all migrations: admin, contenttypes, auth, taskManager
 Synchronizing apps without migrations:
   Creating tables...
     Running deferred SQL...
@@ -56,8 +56,8 @@ Running migrations:
   Applying taskManager.0037_auto_20150921_2025... OK
   Applying taskManager.0038_auto_20150921_2027... OK
 Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
- Container rgr-v6-app-run-cb50ee0fe47d Creating 
- Container rgr-v6-app-run-cb50ee0fe47d Created 
+ Container rgr-v6-app-run-aa6e6cc883e4 Creating 
+ Container rgr-v6-app-run-aa6e6cc883e4 Created 
 test_v01_admin_can_open_manage_groups (taskManager.tests.AccessControlTests) ... ok
 test_v01_team_member_cannot_self_promote (taskManager.tests.AccessControlTests) ... ok
 test_v02_registration_ignores_superuser_flag (taskManager.tests.AccessControlTests) ... ok
@@ -75,6 +75,6 @@ test_v08_settings_admin_allowed (taskManager.tests.AccessControlTests) ... ok
 test_v08_settings_non_admin_forbidden (taskManager.tests.AccessControlTests) ... ok
 
 ----------------------------------------------------------------------
-Ran 15 tests in 0.233s
+Ran 15 tests in 0.218s
 
 OK

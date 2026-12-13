@@ -232,7 +232,8 @@ CVSS. Переважання категорій E (підвищення прив
 \subsection{Конфігурація інструментів}
 Інструменти запущено з каталогу застосунку одним сценарієм
 (\texttt{audit/run\_all.py scan}). Bandit і Semgrep аналізують код
-(\texttt{app/}), pip-audit — залежності (\texttt{requirements.txt}),
+відповідної версії (\texttt{app\_vulnerable/} чи \texttt{app\_fixed/} за
+фазою), pip-audit — залежності (\texttt{requirements.txt}),
 gitleaks — вміст файлів на секрети, CycloneDX формує SBOM. Semgrep
 використано \textbf{лише з готовими наборами} \texttt{p/python} і
 \texttt{p/django} без власних правил. Сирі звіти збережено у
@@ -500,24 +501,27 @@ GeoDjango, кешувальних middleware, PostgreSQL тощо).
 
 % ================================================================== ДОДАТКИ
 \structural{Додаток А. Структура репозиторію та відтворення}
-Репозиторій роботи містить середовище розгортання, виправлення й регресійні
-тести. Відтворення результатів з кореня репозиторію:
+Репозиторій містить дві незалежні версії застосунку — \texttt{app\_vulnerable/}
+(оригінальна вразлива) і \texttt{app\_fixed/} (з виправленнями контролю доступу),
+— а також середовище розгортання й регресійні тести. Фаза \texttt{before} працює
+з вразливою версією, \texttt{after} — з виправленою; перемикання версій не
+потребує жодних операцій з git. Відтворення результатів з кореня репозиторію:
 \begin{small}\begin{verbatim}
 docker build -t rgr-v6-tools -f stand/Dockerfile.tools stand   # інструменти
 python audit/run_all.py threats                 # модель загроз -> results/
-python audit/run_all.py scan  --phase before    # сканування вразливої версії
+python audit/run_all.py scan  --phase before    # сканування app_vulnerable/
 python audit/run_all.py poc   --phase before    # підтвердження (8/8)
 python audit/run_all.py tests --phase before    # регресійні тести (до)
-# ... застосувати виправлення (гілка fix) ...
-python audit/run_all.py scan  --phase after
+python audit/run_all.py scan  --phase after     # сканування app_fixed/
 python audit/run_all.py poc   --phase after     # підтвердження (0/8)
 python audit/run_all.py tests --phase after     # усі тести проходять
 python audit/run_all.py compare                 # таблиці до/після
 python tools/report/build_report.py             # числа і таблиці звіту
 \end{verbatim}\end{small}
-Стенд (\texttt{stand/docker-compose.yml}) розгортає ціль лише у внутрішній
-мережі без маршруту назовні; перевірки виконуються з окремого контейнера в
-тій самій мережі.
+Фаза вибирає версію через змінну \texttt{APP\_SRC}: сканери працюють із
+відповідним каталогом, а стенд (\texttt{stand/docker-compose.yml}) збирає з
+нього образ цілі. Стенд розгортає ціль лише у внутрішній мережі без маршруту
+назовні; перевірки виконуються з окремого контейнера в тій самій мережі.
 
 \structural{Додаток Б. Склад теки результатів}
 \begin{itemize}

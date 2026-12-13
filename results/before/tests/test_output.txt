@@ -1,7 +1,7 @@
 Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
 Operations to perform:
   Synchronize unmigrated apps: staticfiles, messages
-  Apply all migrations: contenttypes, admin, auth, taskManager
+  Apply all migrations: auth, contenttypes, taskManager, admin
 Synchronizing apps without migrations:
   Creating tables...
     Running deferred SQL...
@@ -58,8 +58,8 @@ Running migrations:
 made it!
 made it!
 Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
- Container rgr-v6-app-run-06652651d894 Creating 
- Container rgr-v6-app-run-06652651d894 Created 
+ Container rgr-v6-app-run-48d04b435551 Creating 
+ Container rgr-v6-app-run-48d04b435551 Created 
 test_v01_admin_can_open_manage_groups (taskManager.tests.AccessControlTests) ... ok
 test_v01_team_member_cannot_self_promote (taskManager.tests.AccessControlTests) ... FAIL
 test_v02_registration_ignores_superuser_flag (taskManager.tests.AccessControlTests) ... FAIL
@@ -280,7 +280,7 @@ Traceback (most recent call last):
 AssertionError: 200 != 403
 
 ----------------------------------------------------------------------
-Ran 15 tests in 0.201s
+Ran 15 tests in 0.215s
 
 FAILED (failures=8, errors=3)
 

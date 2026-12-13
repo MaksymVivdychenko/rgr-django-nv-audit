@@ -11,6 +11,9 @@ services:
     build:
       context: ..
       dockerfile: stand/Dockerfile.app
+      args:
+        # Версія застосунку: app_vulnerable (before) або app_fixed (after).
+        APP_SRC: ${APP_SRC:-app_fixed}
     image: rgr-v6-app
     networks: [rgr-isolated]
     restart: "no"
