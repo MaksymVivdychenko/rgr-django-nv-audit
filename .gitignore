@@ -15,3 +15,6 @@ report/*.fdb_latexmk
 report/*.toc
 report/*.out
 report/*.synctex.gz
+report/dfd_standalone.pdf
+report/dfd_standalone.aux
+report/dfd_standalone.log
