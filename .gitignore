@@ -7,9 +7,3 @@ app_*/db.sqlite3
 
 /tools/
 /report/
-
-# ─── Сирі дампи сканерів (великі) ───
-# У репозиторії лишаються зведені CSV, протоколи PoC, SBOM і версії інструментів.
-results/**/raw/*.json
-!results/**/raw/sbom.cdx.json
-results/**/raw/*.log
