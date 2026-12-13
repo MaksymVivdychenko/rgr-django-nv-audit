@@ -18,3 +18,4 @@ app_*/db.sqlite3
 # У репозиторії лишаються зведені CSV, протоколи PoC, SBOM і версії інструментів.
 results/**/raw/*.json
 !results/**/raw/sbom.cdx.json
+results/**/raw/*.log
